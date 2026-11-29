@@ -77,7 +77,7 @@ function doPost(e) {
     return out({ url: 'https://drive.google.com/thumbnail?id=' + f.getId() + '&sz=w400' });
   }
   const lock = LockService.getScriptLock(); lock.waitLock(25000);
-  let v = ver();
+  let v = ver(), neg = [];
   try {
     const px = sh('Products', PH);
     if (d.action == 'seed' && px.getLastRow() < 2 && d.products.length) {
@@ -89,6 +89,7 @@ function doPost(e) {
       if (ids(sx, 300).indexOf(String(s.id)) < 0) {
         sx.appendRow([s.id, s.date, JSON.stringify(s.items), s.total, s.pay, s.received]);
         const c = loadStock(px); s.items.forEach(i => bumpStock(c, i.id, -i.qty)); saveStock(px, c);
+        s.items.forEach(i => { const k = c.idx[String(i.id)]; if (k !== undefined && c.v[k][5] < 0) neg.push({ id: i.id, name: i.name, stock: c.v[k][5] }); });   // แจ้งเครื่องที่ขายว่าสต็อกติดลบ
         v = bump();
       }
     }
@@ -143,5 +144,5 @@ function doPost(e) {
     }
     if (d.action == 'delete') { const r = find(px, d.id); if (r > 0) { px.deleteRow(r); v = bump(); } }
   } finally { lock.releaseLock(); }
-  return out({ ok: 1, ver: v });
+  return out({ ok: 1, ver: v, neg: neg });
 }
