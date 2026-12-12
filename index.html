@@ -309,6 +309,7 @@ function grid(){
 function add(id,n){n=n||1;const p=P(id),q=r3((cart[id]||0)+n);if(q>p.stock)return toast('สต็อกไม่พอ: '+p.name+' (เหลือ '+fq(p.stock)+')');cart[id]=q;cartUI()}
 function qty(id,d){const n=r3((cart[id]||0)+d);if(n<=0)delete cart[id];else if(n>P(id).stock)return toast('สต็อกไม่พอ');else cart[id]=n;cartUI()}
 function cartUI(){
+ if(!$('#cl'))return;
  const e=Object.entries(cart);$('#cl').innerHTML=e.map(([id,n])=>{const p=P(id);return `<div class="ci"><span>${esc(p.name)}<br><small>฿${fmt(p.price)} × ${fq(n)} ${esc(p.unit)}</small></span><button onclick="qty('${id}',-1)">−</button><b ${canDec(p)?`class="qe" title="แตะเพื่อใส่จำนวนทศนิยม" onclick="decDlg('${id}',1)"`:''}>${fq(n)}</b><button onclick="qty('${id}',1)">+</button></div>`}).join('')||'<p style="color:var(--m)">ยังไม่มีสินค้า</p>';
  $('#tt').textContent='฿'+fmt(cartTotal());$('#cbn').textContent='ตะกร้า ('+fq(e.reduce((a,[,n])=>a+n,0))+')';$('#cbt').textContent='฿'+fmt(cartTotal());chg();grid()}
 function chg(){const r=+($('#rc')?.value||0),t=cartTotal();if($('#chg'))$('#chg').textContent=r?(r>=t?'เงินทอน ฿'+fmt(r-t):'ขาดอีก ฿'+fmt(t-r)):''}
